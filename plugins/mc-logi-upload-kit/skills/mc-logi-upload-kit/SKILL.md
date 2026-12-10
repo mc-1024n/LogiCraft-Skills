@@ -1,8 +1,8 @@
 ---
 name: mc-logi-upload-kit
-description: 로컬에 작업해둔 파일(HTML 데모·아티팩트·디자인 렌더·markdown 첨부)을 LogiCraft 에 REST 로 직접 업로드하는 스킬. 본문이 AI 컨텍스트를 거치지 않아 5MB 데모도 토큰 0 으로 등록된다. 사용자가 "이 파일 데모로 올려줘", "demo.html 업로드", "이 HTML 아티팩트 등록", "디자인 렌더 파일 올려줘", "/mc-logi-upload-kit" 등 로컬 파일을 LogiCraft 산출물로 등록하려 할 때 실행. download-kit(키트 다운로더)의 역방향 업로더. ★ 텍스트 산출물 전용 — hwp·pdf·zip 같은 바이너리나 자료실 파일은 mc-logi-file-transfer 을 쓸 것.
+description: 로컬에 작업해둔 파일(HTML 데모·아티팩트·디자인 렌더·markdown 첨부)을 LogiCraft 에 REST 로 직접 업로드하는 스킬. 본문이 AI 컨텍스트를 거치지 않아 5MB 데모도 토큰 0 으로 등록된다. 사용자가 "이 파일 데모로 올려줘", "demo.html 업로드", "이 HTML 아티팩트 등록", "디자인 렌더 파일 올려줘", "/mc-logi-upload-kit" 등 로컬 파일을 LogiCraft 산출물로 등록하려 할 때 실행. download-kit(키트 다운로더)의 역방향 업로더. 화면이 여러 개인 시안은 폴더째(--dir/--zip) 앱 데모·아티팩트 폴더 형식으로 올린다. ★ 렌더 산출물 전용 — hwp·pdf 같은 바이너리나 자료실 파일은 mc-logi-file-transfer 을 쓸 것.
 metadata:
-  version: 1.4.1
+  version: 1.5.0
 ---
 
 # mc-logi-upload-kit — LogiCraft 파일 업로더
@@ -41,6 +41,16 @@ metadata:
 | `project_artifact` | 프로젝트 아티팩트 | POST …/artifacts/upload | --title |
 | `attachment` | 아티팩트 md 첨부 | POST …/artifacts/:parent/attachments/upload | --parent(artifactId) --title |
 | `design_render` | 디자인 렌더(html+css) | POST …/items/:parent/design-render/upload | --parent(SD-ID) |
+| `project_artifact_version` | 아티팩트 새 버전(폴더 형식 전용) | POST …/artifacts/:parent/versions/upload-bundle | --parent(artifactId) --dir/--zip |
+
+### 폴더 형식 (여러 파일 · CO-359)
+화면이 여러 개인 시안(화면별 HTML + 공용 `assets/app.js`·`styles.css`)은 한 파일로 묶지 말고 **폴더째** 올린다.
+- `--file` 대신 `--dir <폴더>`(스크립트가 시스템 `zip` 으로 묶는다) 또는 `--zip <파일>`. `--entry <상대경로>` 로 시작 HTML 을 지정한다.
+- 쓸 수 있는 타입: `app_demo` · `app_demo_version` · `project_artifact` · `project_artifact_version`. 엔드포인트가 `…/upload-bundle` 로 바뀐다.
+- 서버 검사(하나라도 어기면 전체 거부 · 아무것도 남지 않음): 경로 탈출·심볼릭 링크·파일 수(기본 1000)·zip(50MB)·파일 하나(10MB)·총량(100MB)·파일 하나 압축률 100 초과·확장자 허용 목록·시작 파일 존재. `__MACOSX/`·`.DS_Store` 는 조용히 버린다.
+- `/` 로 시작하는 주소는 서버가 상대 주소로 바꾼다. 바꾼 주소가 폴더에 없으면 응답 `warnings[]` 로 알려 준다.
+- 보기: 웹 뷰어가 짧은 보기 표(토큰)를 받아 iframe 으로 연다(봉인 `sandbox="allow-scripts"` 그대로). MCP `get_*` 의 `include_html` 은 폴더면 본문 대신 파일 목록 요약을 준다.
+- 폴더 아티팩트를 MCP `update_project_artifact(html)` 로 덮으면 한 파일 형식으로 바뀐다(경고 `BUNDLE_REPLACED_BY_SINGLE`).
 
 ## 사전 준비 (환경)
 - `LOGICRAFT_API_KEY` — MCP 와 **동일한 lc_ 키**(`.mcp.json` 의 AUTH_TOKEN 에서 `lc_...` 부분). api-key 경로는
