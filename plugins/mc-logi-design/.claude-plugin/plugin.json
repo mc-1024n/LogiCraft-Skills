@@ -1,0 +1,16 @@
+{
+  "name": "mc-logi-design",
+  "version": "0.3.0",
+  "description": "LogiCraft 프로젝트의 설계를 시작하거나 이어 갈 때 쓴다. 사용자가 \"설계 시작하자\", \"다음에 뭐 설계하면 돼?\", \"설계 어디까지 했어?\", \"이 도메인 API·화면 설계해줘\"(앞 단계가 비어 있을 수 있음), \"설계 순서 알려줘\", \"/mc-logi-design\" 이라고 하거나, 새 프로젝트를 만든 직후, 킥오프를 저장한 직후에 쓴다. 설계 아이템을 만들기 전에 어느 단계가 비어 있는지 확인해야 할 때 쓴다.",
+  "summary": "LogiCraft 설계를 6단계(킥오프→요구→공통 틀→도메인 상세→통합→최종 확인)로 놓치지 않게 이끄는 지휘 스킬",
+  "category": "design",
+  "author": {
+    "name": "노명철"
+  },
+  "logicraft": {
+    "publisher_user_id": "4b805dc4-6d13-42c5-9710-f5a34bf2e73e",
+    "publisher_email": "mc_1024@cudo.co.kr",
+    "published_at": "2026-12-19T20:04:53.485Z",
+    "source": "mcp"
+  }
+}
