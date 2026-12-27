@@ -97,7 +97,7 @@ prompt_val() {
 }
 
 grep -qF "$QA_SCOPE_LINE" "$PROMPT_ABS" \
-  || lane_die "프롬프트에 범위 줄 「$QA_SCOPE_LINE — 여기서는 바꾼 파일·직접 사용처·변이(이번에 바꾼 줄 · 이번 시험)만」이 없다(QA 가 전체 시험을 돌린다)"
+  || lane_die "프롬프트에 범위 줄 「$QA_SCOPE_LINE — 여기서는 바꾼 파일·직접 사용처·변이(이번에 바꾼 중요한 줄 · 이번 시험)만」이 없다(QA 가 전체 시험을 돌린다)"
 KH_DIR="$(prompt_val knowhow_dir_abs)"
 [ -n "$KH_DIR" ] || lane_die "프롬프트에 knowhow_dir_abs 가 없다 — 노하우 묶음 절대경로를 넣어라(이 저장소: $(lane_main_root)/${KH_REL%/})"
 [[ "$KH_DIR" == /* ]] || lane_die "knowhow_dir_abs 는 절대경로여야 한다(받은 값: '$KH_DIR') — 위임되면 작업 폴더가 달라 상대경로를 못 찾는다"

@@ -16,9 +16,9 @@ Phase 3 게이트에서 CO 를 **레인**(워크트리 하나 + 작업자 하나
    - 🚫 새 공간은 늘 `git worktree add`(또는 Orca)로 — 워크트리 폴더를 `cp` 로 복사하지 마라. 준비는 `scripts/lanes/lane-prep.sh`. 레인이 끝나면(보고 회수) **QA** → **합치기**.
 
 **QA — 레인 커밋에 고정**
-- `scripts/lanes/lane-qa.sh <라벨> <프롬프트>` 를 **메인 폴더에서**. 프롬프트에 넷(빠지면 거절): `knowhow_dir_abs: <메인에서 "$(git rev-parse --show-toplevel)/{{knowhow_dir}}" 로 계산한 절대경로>` · `lane_worktree: <레인 절대경로>` · `lane_commit: <레인 HEAD sha>` · 범위 줄 `QA 범위: 전체 시험은 합치기에서 한 번만 돈다 — 여기서는 바꾼 파일·직접 사용처·변이(이번에 바꾼 줄 · 이번 시험)만`(이 문장 그대로).
+- `scripts/lanes/lane-qa.sh <라벨> <프롬프트>` 를 **메인 폴더에서**. 프롬프트에 넷(빠지면 거절): `knowhow_dir_abs: <메인에서 "$(git rev-parse --show-toplevel)/{{knowhow_dir}}" 로 계산한 절대경로>` · `lane_worktree: <레인 절대경로>` · `lane_commit: <레인 HEAD sha>` · 범위 줄 `QA 범위: 전체 시험은 합치기에서 한 번만 돈다 — 여기서는 바꾼 파일·직접 사용처·변이(이번에 바꾼 중요한 줄 · 이번 시험)만`(이 문장 그대로).
 - ☠️ **QA 동안 그 레인에 쓰지 않는다**(바뀌면 무효 21). 판정은 **verdict 줄**(없으면 「QA 안 돎」 20 → `{{qa_fallback}}`). 셸 명령이 없는 갈래면 22 — 메인이 띄우고 로그를 남겨 `lane-qa.sh --verdict-from <로그>`. pass 전에 Phase 5.5 의 **인용 확인**도 한다.
-  fail 이면 같은 레인에 재작업(새 커밋으로 QA 다시). 레인 QA 범위는 바꾼 파일 · 1홉 · 변이(이번 CO 가 바꾼 줄만) — 레인이 아닌 기존 방식의 QA 범위는 그대로(회귀 범위 2단).
+  fail 이면 같은 레인에 재작업(새 커밋으로 QA 다시). 레인 QA 범위는 바꾼 파일 · 1홉 · 변이(이번 CO 가 바꾼 중요한 줄만) — 레인이 아닌 기존 방식의 QA 범위는 그대로(회귀 범위 2단).
 
 **합치기 — 한 줄씩**
 - `scripts/lanes/lane-merge.sh <이름> [--with <그룹>] [--check '<이름>|<통과줄>|<명령>'] [--push]` — **메인 폴더에서**, 먼저 `--plan`.
