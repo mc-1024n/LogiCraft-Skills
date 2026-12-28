@@ -1,7 +1,9 @@
 ## 병행 레인 (시범 · `parallel_lanes`)
 Phase 3 게이트에서 CO 를 **레인**(워크트리 하나 + 작업자 하나)으로 보낼지 메인(Phase 4)에서 할지 정한다. 구현 레인은 동시에 **{{lane_concurrency}}개**까지(백필·조사 레인은 세지 않는다). 📎 reference「병행 레인」
 
-**레인 판정 — 넷 다 통과해야 레인** (하나라도 걸리면 메인)
+**약식은 레인으로 보내지 않는다** — 준비와 합치기가 고치는 시간보다 길다(메인이 직접).
+
+**레인 판정(보통·정식) — 넷 다 통과해야 레인** (하나라도 걸리면 메인에서 서브에이전트로)
 1. 고칠 파일이 열린 레인·점유와 **안 겹친다**<!-- IF work_claim -->(`list_work_claims` overlapping)<!-- ENDIF work_claim --> — 겹치는 CO 여럿은 **같은 레인에 차례로**(CO 마다 커밋 하나)
 2. **스키마 마이그레이션이 없다**(있으면 메인에서 — Phase 3.5 절차 — 하거나 번호를 미리 박아 보낸다)
 3. 공용 부품(<!-- IF code_boundary == package -->{{shared_base}}<!-- ELSE -->여러 도메인이 함께 쓰는 부품<!-- ENDIF code_boundary -->)을 크게 바꾸지 않는다
@@ -13,12 +15,13 @@ Phase 3 게이트에서 CO 를 **레인**(워크트리 하나 + 작업자 하나
 <!-- ELSE -->
    - 구현 레인 = git 워크트리 + 서브에이전트: `scripts/lanes/lane-new.sh <이름> CO-NNN` → 지시문에 `.claude/lanes/lane-prompt-block.md` 의 「복사 시작~끝」을 붙여 도메인 에이전트를 띄운다(`worktree:` = 레인 경로). 이 길은 격리가 지시뿐이다 — **블록을 줄이지 마라.** Orca 가 있으면 `lane-orca.sh` 도 쓸 수 있다.
 <!-- ENDIF worktree_tool -->
-   - 🚫 새 공간은 늘 `git worktree add`(또는 Orca)로 — 워크트리 폴더를 `cp` 로 복사하지 마라. 준비는 `scripts/lanes/lane-prep.sh`. 레인이 끝나면(보고 회수) **QA** → **합치기**.
+   - 🚫 새 공간은 늘 `git worktree add`(또는 Orca)로 — 워크트리 폴더를 `cp` 로 복사하지 마라. 준비는 `scripts/lanes/lane-prep.sh`. 레인이 끝나면(보고 회수) 정식은 **QA** → **합치기**, 보통은 바로 **합치기**.
+   - 지시 파일 맨 위에 `작업 등급: <보통|정식>` 과 예상 시간을 적는다(없으면 레인은 정식으로 본다).
 
-**QA — 레인 커밋에 고정**
+**QA — 레인 커밋에 고정 (정식만)**
 - `scripts/lanes/lane-qa.sh <라벨> <프롬프트>` 를 **메인 폴더에서**. 프롬프트에 넷(빠지면 거절): `knowhow_dir_abs: <메인에서 "$(git rev-parse --show-toplevel)/{{knowhow_dir}}" 로 계산한 절대경로>` · `lane_worktree: <레인 절대경로>` · `lane_commit: <레인 HEAD sha>` · 범위 줄 `QA 범위: 전체 시험은 합치기에서 한 번만 돈다 — 여기서는 바꾼 파일·직접 사용처·변이(이번에 바꾼 중요한 줄 · 이번 시험)만`(이 문장 그대로).
 - ☠️ **QA 동안 그 레인에 쓰지 않는다**(바뀌면 무효 21). 판정은 **verdict 줄**(없으면 「QA 안 돎」 20 → `{{qa_fallback}}`). 셸 명령이 없는 갈래면 22 — 메인이 띄우고 로그를 남겨 `lane-qa.sh --verdict-from <로그>`. pass 전에 Phase 5.5 의 **인용 확인**도 한다.
-  fail 이면 같은 레인에 재작업(새 커밋으로 QA 다시). 레인 QA 범위는 바꾼 파일 · 1홉 · 변이(이번 CO 가 바꾼 중요한 줄만) — 레인이 아닌 기존 방식의 QA 범위는 그대로(회귀 범위 2단).
+  fail 이면 같은 레인에 재작업(새 커밋으로 **고친 곳만** QA 다시). 레인 QA 범위는 바꾼 파일 · 1홉 · 변이(이번 CO 가 바꾼 중요한 줄만) — 레인이 아닌 기존 방식의 QA 범위는 그대로(회귀 범위 2단).
 
 **합치기 — 한 줄씩**
 - `scripts/lanes/lane-merge.sh <이름> [--with <그룹>] [--check '<이름>|<통과줄>|<명령>'] [--push]` — **메인 폴더에서**, 먼저 `--plan`.

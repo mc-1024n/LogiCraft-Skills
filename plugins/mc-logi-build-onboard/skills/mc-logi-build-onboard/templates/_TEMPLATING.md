@@ -24,6 +24,8 @@
 | `{{build_cmds}}` | 빌드·테스트·린트 명령(전부 — 규약 파일의 목록용. 🚫 에이전트의 자체검증 줄에 그대로 넣지 않는다 — 전체 시험이 매번 돈다) | repo(Makefile·package.json·pyproject·gradle) |
 | `{{test_scope_table}}` | ★ 시험 범위 표 — 갈래(백엔드·프론트 등)마다 네 줄: **검사**(lint·typecheck·build) · **연관 시험**(바꾼 파일을 넘기는 명령 · 없으면 「없음 — 경로로 고른다」) · **항상 묶음**(가로지르는 규칙 시험 경로 · 없으면 「없음」) · **전체 시험**(+ 실측 파일 수·건수·소요). toggles.md §5.7 | repo 초안 → **실측(동의 후) + 인터뷰** |
 | `{{full_test_gate}}` | 전체 시험을 언제 한 번 돌리나 — `per_co`(기본) · `per_batch` · `pre_deploy`. toggles.md §5.7 | 인터뷰 |
+| `{{strict_scope}}` | 작업 등급에서 «정식»으로 더 다룰 일(가운뎃점으로 잇는다 — 예 `결제 · 개인정보`). **빈 값이면 그 자리가 통째로 빠진다**(슬롯 조건). toggles.md §5.8 | 인터뷰 · 비울 수 있음 |
+| `{{light_start}}` | 약식 시작 방식 — `auto`(요청을 승인으로 본다) \| `ask`(한 줄로 묻는다). **조건으로 쓸 때는 `== auto`**(`ask` 도 빈 값이 아니다). toggles.md §5.8 | 인터뷰(반드시 묻는다) · 권고 `auto` · 답이 없으면 `ask` |
 | `{{commit_forbidden}}` | 커밋금지 파일 목록 | 인터뷰 + repo(.gitignore·비밀 파일) |
 | `{{code_nav_tools}}` | 에이전트 `tools:` 에 더할 코드 탐색 MCP 도구(쉼표로 이음 — 예 `mcp__serena__find_symbol, mcp__serena__get_symbols_overview`). **빈 값이면 그 자리가 통째로 빠진다**(슬롯 조건) | Discovery(설치된 MCP 확인) → 인터뷰 · 없으면 빈 값 |
 

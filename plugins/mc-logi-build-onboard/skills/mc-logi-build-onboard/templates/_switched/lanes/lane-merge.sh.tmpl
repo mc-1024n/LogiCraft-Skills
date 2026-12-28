@@ -305,18 +305,20 @@ if [ "$KEEP" = 0 ]; then
       [ "$pid" != "$$" ] && [ "$pid" != "$PPID" ] || continue
       comm="$(ps -o comm= -p "$pid" 2>/dev/null || true)"; comm="${comm##*/}"; [ -n "$comm" ] || continue
       lc="$(printf '%s' "$comm" | tr '[:upper:]' '[:lower:]')"; lc="${lc#-}"
+      # 🚫 찍는 것은 첫 낱말뿐이다 — node 도구 가운데는 제 이름을 «명령줄 전체»로 바꿔 두는 것이 있어, 그대로 찍으면 인증 키가 로그에 남는다(실측).
+      shown="${comm%% *}"
       case "$lc" in *claude*|*orca*|*codex*|*opencode*) KEPT=$((KEPT + 1)); continue ;; esac
       tty="$(ps -o tty= -p "$pid" 2>/dev/null | tr -d ' ' || true)"
       case "$lc" in sh|bash|zsh|fish|dash|ksh|login|vi|vim|nvim|emacs|nano|less|more|tmux|screen) human=1 ;; *) human=0 ;; esac
       case "$tty" in ""|"?"|"??") ;; *) human=1 ;; esac
       if [ "$human" = 1 ]; then
-        echo "    ⚠️ 레인 폴더를 쓰는 대화형 프로세스 $pid ($comm${tty:+ · $tty}) — 끝내지 않는다(닫고 다시 불러라)" >&2
+        echo "    ⚠️ 레인 폴더를 쓰는 대화형 프로세스 $pid ($shown${tty:+ · $tty}) — 끝내지 않는다(닫고 다시 불러라)" >&2
         KEPT=$((KEPT + 1)); HELD=$((HELD + 1)); continue
       fi
       if [ "${LANE_KEEP_PROCS:-0}" = 1 ]; then
-        echo "    ⚠️ 남은 프로세스 $pid ($comm) — LANE_KEEP_PROCS=1 이라 둔다" >&2; KEPT=$((KEPT + 1))
+        echo "    ⚠️ 남은 프로세스 $pid ($shown) — LANE_KEEP_PROCS=1 이라 둔다" >&2; KEPT=$((KEPT + 1))
       else
-        echo "    ⚠️ 남은 프로세스를 끝낸다 $pid ($comm)" >&2
+        echo "    ⚠️ 남은 프로세스를 끝낸다 $pid ($shown)" >&2
         kill "$pid" 2>/dev/null || true; KILLED=$((KILLED + 1)); TERMED="$TERMED $pid "
       fi
     done <<<"$LEFT"
